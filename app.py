@@ -1,13 +1,37 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 
 import streamlit as st
 
 
 ROOT = Path(__file__).resolve().parent
 MASTHEAD = ROOT / "assets" / "images" / "daily-deep-masthead.png"
-LEAD_STORY = ROOT / "content" / "articles" / "the-meowington-kurfuffle.md"
+LEAD_STORY = ROOT / "content" / "articles" / "the-haunted-green-isles-run.md"
+SIDE_HEADLINES = ROOT / "content" / "side-headlines.md"
+
+
+def load_sections(path: Path) -> list[dict[str, str]]:
+    """Load small Markdown stories separated by level-two headings."""
+    text = path.read_text(encoding="utf-8")
+    sections: list[dict[str, str]] = []
+    for chunk in re.split(r"(?m)^## ", text)[1:]:
+        title, _, body = chunk.partition("\n")
+        fields: dict[str, str] = {"title": title.strip()}
+        copy: list[str] = []
+        for line in body.strip().splitlines():
+            match = re.match(r"^\*\*(.+?):\*\*\s*(.*)$", line)
+            if match and match.group(1).lower() in {"section", "label", "reporter"}:
+                fields[match.group(1).lower()] = match.group(2).strip()
+            elif line.strip():
+                copy.append(line.strip())
+        fields["copy"] = " ".join(copy)
+        sections.append(fields)
+    return sections
+
+
+side_headlines = load_sections(SIDE_HEADLINES)
 
 st.set_page_config(
     page_title="The Daily Deep",
@@ -227,9 +251,9 @@ st.image(str(MASTHEAD), width="stretch")
 st.html(
     """
     <div class="edition-bar">
-      <span>Vol. CXVII · No. 42</span>
-      <span>Waterdeep · Firstday Morning</span>
-      <span>One Nib · Two in Dock Ward</span>
+      <span>Vol. CXVII · No. 43</span>
+      <span>Waterdeep · Thirdday Morning</span>
+      <span>One Nib · Free to the Recently Drowned</span>
     </div>
     """
 )
@@ -241,28 +265,27 @@ with main:
         st.markdown(LEAD_STORY.read_text(encoding="utf-8"))
 
 with rail:
+    for story in side_headlines:
+        label = story.get("label", story.get("section", "City desk"))
+        badge = (
+            f'<span class="exclusive">{label}</span>'
+            if label.lower() == "exclusive"
+            else f'<div class="strap">{label}</div>'
+        )
+        st.html(
+            f'<div class="side-story">{badge}<h3>{story["title"]}</h3>'
+            f'<p>{story["copy"]}</p>'
+            f'<p class="caption">Filed by {story.get("reporter", "The Daily Deep staff")}</p></div>'
+        )
+
     st.html(
         """
-        <div class="side-story">
-          <span class="exclusive">Exclusive</span>
-          <h3>Masked Lord Spotted Buying Turnips After Midnight</h3>
-          <p>Secret civic ritual—or simply a stew? The vendor remembers everything except the face, the voice, and which turnips were purchased.</p>
-        </div>
-        <div class="side-story">
-          <div class="strap">Society scandal</div>
-          <h3>Sea Ward Gala Ends in Duel, Engagement</h3>
-          <p>The happy couple reportedly exchanged vows immediately after exchanging crossbow bolts.</p>
-        </div>
-        <div class="side-story">
-          <div class="strap">Public warning</div>
-          <h3>Is Your Neighbor Three Kobolds in a Cloak?</h3>
-          <p>Seven signs the guilds do not want you to notice. Number four may save your pantry.</p>
-        </div>
         <div class="rumor-box">
-          <h3>Whispers from the Yawning Portal</h3>
-          <p><b>HEARD:</b> A noble heir lost the family signet in a game of Three-Dragon Ante.</p>
-          <p><b>SEEN:</b> Blue lights beneath the harbor—and merfolk refusing to comment.</p>
-          <p><b>DENIED:</b> Durnan absolutely did not punch a ghost. The ghost was unavailable for comment.</p>
+          <h3>Quill at the Waterline</h3>
+          <p><b>HEARD:</b> Harbor bells sounded through a fog bank that swallowed every other noise.</p>
+          <p><b>SEEN:</b> A dry customs clerk stamping papers for a ship not listed in the arrivals book.</p>
+          <p><b>DENIED:</b> The tide ledger has always contained an extra eleven minutes after midnight.</p>
+          <p class="caption">Collected after midnight by Orrin Quill, Night Correspondent</p>
         </div>
         """
     )
@@ -270,11 +293,11 @@ with rail:
 st.html('<div class="below-fold"></div>')
 t1, t2, t3 = st.columns(3, gap="large")
 with t1:
-    st.html('<div class="teaser"><div class="strap">Guildwatch</div><h3>Bakers Deny Bread-Price Conspiracy</h3><p>“Flour does not grow on trees,” master baker reminds angry crowd.</p></div>')
+    st.html('<div class="teaser"><div class="strap">Guildwatch</div><h3>Dockhands Demand Spectral Hazard Pay</h3><p>Guild leaders agree that transparent cargo remains, technically, cargo.</p></div>')
 with t2:
-    st.html('<div class="teaser"><div class="strap">Arts & enchantment</div><h3>New Bardic Ballad Ruled a Public Nuisance</h3><p>The chorus remains punishable by a five-shard fine—and is already everywhere.</p></div>')
+    st.html('<div class="teaser"><div class="strap">Dining</div><h3>Green Isles Limes Reach Historic Prices</h3><p>Innkeepers replace garnishes with optimistic descriptions of citrus.</p></div>')
 with t3:
-    st.html('<div class="teaser" style="border-right:0"><div class="strap">Tomorrow</div><h3>Ten Cellars That Definitely Aren’t Cult Lairs</h3><p>Our annual property supplement returns, legal review permitting.</p></div>')
+    st.html('<div class="teaser" style="border-right:0"><div class="strap">Tomorrow</div><h3>We Spend One Night Aboard the Weeping Gull</h3><p>Our insurance underwriter has requested that we not.</p></div>')
 
 st.html(
     '<div class="paper-footer">The Daily Deep · “All the news that bubbles up” · Offices above Mellin’s Fine Eels, Dock Ward</div>'

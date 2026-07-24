@@ -33,3 +33,16 @@ Write in Mera's established voice:
 
 The result should resemble a lively fantasy-city newspaper column: sensational
 and entertaining, but grounded enough that Mera can uncover a real conspiracy.
+
+## Current knowledge — Edition 2
+
+- Gentle John Marcone appeared to know more about the Meowington confrontation
+  than he admitted.
+- Three ships on the Green Isles run reported bells, unnatural fog, underwater
+  lights, and stolen cargo.
+- The attacked vessels share an insurer, and a newly formed consortium is trying
+  to buy their contracts cheaply.
+- The green feather left on the *Prosperous Minnow* was painted with locally
+  available luminous marsh resin.
+- Mera currently suspects a profitable mortal scheme using magic and staged
+  hauntings. She has no reason yet to connect it to Orrin’s missing minutes.
